@@ -38,7 +38,7 @@ const Home = () => {
         );
     }
 
-    const trendingSongs = songs.slice(0, 5);
+    const trendingSongs = songs.slice(0, 5).filter((_, index) => index !== 0 && index !== 2);
 
 
 

@@ -70,11 +70,11 @@ const SongCard = ({ song, playlist = [] }) => {
                                 e.stopPropagation();
                                 try {
                                     const playlistsRes = await axios.get('http://localhost:5000/playlists');
-                                    // Filter out default playlists (IDs 1, 2, 3)
-                                    const playlists = playlistsRes.data.filter(p => !['1', '2', '3'].includes(p.id));
+                                    // Show all playlists
+                                    const playlists = playlistsRes.data;
 
                                     if (playlists.length === 0) {
-                                        alert("Create a custom playlist first!");
+                                        alert("No playlists available!");
                                         return;
                                     }
 
