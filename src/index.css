@@ -1,0 +1,220 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer base {
+  html,
+  body {
+    @apply bg-dark text-white font-sans antialiased overflow-x-hidden;
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply backdrop-blur-md border transition-all duration-300;
+    background-color: rgba(26, 26, 26, 0.9);
+    border-color: rgba(127, 29, 29, 0.4);
+  }
+
+  .glass-card {
+    @apply backdrop-blur-sm border transition-all duration-300;
+    background-color: rgba(26, 26, 26, 0.85);
+    border-color: rgba(127, 29, 29, 0.3);
+  }
+
+  .glass-card:hover {
+    border-color: rgba(153, 27, 27, 0.5);
+    background-color: rgba(26, 26, 26, 0.9);
+  }
+
+  .text-gold {
+    @apply text-primary;
+  }
+
+  .border-gold {
+    @apply border-primary;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 bg-primary text-white font-bold rounded-full transition-all duration-300 transform shadow-lg shadow-primary/50 animate-shadow-pulse;
+  }
+
+  .btn-primary:hover {
+    @apply bg-red-700 scale-105;
+  }
+
+  .btn-primary:active {
+    @apply scale-95;
+  }
+
+  .btn-icon {
+    @apply p-2 rounded-full text-gray-400 transition-all duration-300;
+  }
+
+  .btn-icon:hover {
+    @apply bg-white/10 text-white;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-dark;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-red-900/30 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #991b1b;
+}
+
+/* Horror Animations */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes glitch {
+  0%, 100% {
+    transform: translate(0);
+    filter: hue-rotate(0deg);
+  }
+  20% {
+    transform: translate(-2px, 2px);
+    filter: hue-rotate(90deg);
+  }
+  40% {
+    transform: translate(-2px, -2px);
+    filter: hue-rotate(180deg);
+  }
+  60% {
+    transform: translate(2px, 2px);
+    filter: hue-rotate(270deg);
+  }
+  80% {
+    transform: translate(2px, -2px);
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.8;
+    filter: brightness(0.7);
+  }
+  51% {
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  52% {
+    opacity: 0.9;
+    filter: brightness(0.9);
+  }
+}
+
+@keyframes shadow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.3), 0 0 40px rgba(220, 38, 38, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(220, 38, 38, 0.5), 0 0 60px rgba(220, 38, 38, 0.2), 0 0 80px rgba(185, 28, 28, 0.1);
+  }
+}
+
+@keyframes blood-drip {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0.8;
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-glitch {
+  animation: glitch 0.3s infinite;
+}
+
+.animate-flicker {
+  animation: flicker 2s infinite;
+}
+
+.animate-shadow-pulse {
+  animation: shadow-pulse 3s ease-in-out infinite;
+}
+
+/* Horror Effects */
+.horror-glow {
+  text-shadow: 0 0 10px rgba(220, 38, 38, 0.8), 0 0 20px rgba(220, 38, 38, 0.6), 0 0 30px rgba(185, 28, 28, 0.4);
+}
+
+.horror-border {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.2), inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.horror-overlay {
+  position: relative;
+}
+
+.horror-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dark vignette effect (lighter) */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
+  pointer-events: none;
+  z-index: 9999;
+}
