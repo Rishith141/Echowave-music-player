@@ -17,12 +17,6 @@ const PlaylistView = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [allSongs, setAllSongs] = useState([]);
 
-    // Utility: Pick random N songs
-    const getRandomSongs = (allSongs, count) => {
-        const shuffled = [...allSongs].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, count);
-    };
-
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -32,14 +26,10 @@ const PlaylistView = () => {
                 const currentPlaylist = playlistRes.data;
                 const allSongs = allSongsRes.data;
 
-                let playlistSongs;
-                // Default playlists (1, 2, 3) get random songs
-                if (['1', '2', '3'].includes(id)) {
-                    playlistSongs = getRandomSongs(allSongs, 8); // Show 8 random songs for defaults
-                } else {
-                    // Custom playlists get their actual songs
-                    playlistSongs = (currentPlaylist.songIds || []).map(id => allSongs.find(s => s.id === id)).filter(Boolean);
-                }
+                // All playlists get their actual songs from songIds
+                const playlistSongs = (currentPlaylist.songIds || []).map(songId => 
+                    allSongs.find(s => s.id === songId || s.id === String(songId))
+                ).filter(Boolean);
 
                 setPlaylist(currentPlaylist);
                 setSongs(playlistSongs);
@@ -75,7 +65,11 @@ const PlaylistView = () => {
     const handleAddSong = async (songId) => {
         try {
             const currentSongIds = playlist.songIds || [];
-            if (currentSongIds.includes(songId)) return;
+            // Check if song already exists (handle both string and number IDs)
+            const alreadyExists = currentSongIds.some(id => 
+                id === songId || String(id) === String(songId) || id === String(songId) || String(id) === songId
+            );
+            if (alreadyExists) return;
 
             const updatedSongIds = [...currentSongIds, songId];
             await axios.patch(`http://localhost:5000/playlists/${id}`, {
@@ -83,12 +77,34 @@ const PlaylistView = () => {
             });
 
             // Update local state
-            const addedSong = allSongs.find(s => s.id === songId);
-            setSongs([...songs, addedSong]);
-            setPlaylist({ ...playlist, songIds: updatedSongIds });
+            const addedSong = allSongs.find(s => s.id === songId || s.id === String(songId));
+            if (addedSong) {
+                setSongs([...songs, addedSong]);
+                setPlaylist({ ...playlist, songIds: updatedSongIds });
+            }
 
             // Optional: Close modal or keep open for multiple adds
             // setIsModalOpen(false); 
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const handleRemoveSong = async (songId) => {
+        try {
+            const currentSongIds = playlist.songIds || [];
+            // Remove song ID (handle both string and number IDs)
+            const updatedSongIds = currentSongIds.filter(id => 
+                id !== songId && String(id) !== String(songId) && id !== String(songId) && String(id) !== songId
+            );
+
+            await axios.patch(`http://localhost:5000/playlists/${id}`, {
+                songIds: updatedSongIds
+            });
+
+            // Update local state
+            setSongs(songs.filter(s => s.id !== songId && s.id !== String(songId)));
+            setPlaylist({ ...playlist, songIds: updatedSongIds });
         } catch (err) {
             console.error(err);
         }
@@ -137,33 +153,33 @@ const PlaylistView = () => {
                                 Play All
                             </button>
 
-                            {/* Only show Add/Delete for custom playlists */}
+                            {/* Allow adding songs to all playlists */}
+                            <button
+                                onClick={() => setIsModalOpen(true)}
+                                className="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                                title="Add Songs"
+                            >
+                                <PlusCircle className="w-5 h-5" />
+                            </button>
+
+                            {/* Only allow deleting custom playlists (not default ones) */}
                             {!['1', '2', '3'].includes(id) && (
-                                <>
-                                    <button
-                                        onClick={() => setIsModalOpen(true)}
-                                        className="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                                        title="Add Songs"
-                                    >
-                                        <PlusCircle className="w-5 h-5" />
-                                    </button>
-                                    <button
-                                        onClick={async () => {
-                                            if (window.confirm("Are you sure you want to delete this playlist?")) {
-                                                try {
-                                                    await axios.delete(`http://localhost:5000/playlists/${id}`);
-                                                    window.location.href = '/playlists';
-                                                } catch (e) {
-                                                    console.error(e);
-                                                }
+                                <button
+                                    onClick={async () => {
+                                        if (window.confirm("Are you sure you want to delete this playlist?")) {
+                                            try {
+                                                await axios.delete(`http://localhost:5000/playlists/${id}`);
+                                                window.location.href = '/playlists';
+                                            } catch (e) {
+                                                console.error(e);
                                             }
-                                        }}
-                                        className="p-3 rounded-full bg-white/10 hover:bg-red-500/20 text-white hover:text-red-500 transition-colors"
-                                        title="Delete Playlist"
-                                    >
-                                        <Trash2 className="w-5 h-5" />
-                                    </button>
-                                </>
+                                        }
+                                    }}
+                                    className="p-3 rounded-full bg-white/10 hover:bg-red-500/20 text-white hover:text-red-500 transition-colors"
+                                    title="Delete Playlist"
+                                >
+                                    <Trash2 className="w-5 h-5" />
+                                </button>
                             )}
                         </div>
                     </div>
@@ -172,7 +188,21 @@ const PlaylistView = () => {
                 {/* Songs */}
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                     {songs.map(song => (
-                        <SongCard key={song.id} song={song} playlist={songs} />
+                        <div key={song.id} className="relative group">
+                            <SongCard song={song} playlist={songs} />
+                            {/* Remove button overlay */}
+                            <button
+                                onClick={() => {
+                                    if (window.confirm(`Remove "${song.title}" from this playlist?`)) {
+                                        handleRemoveSong(song.id);
+                                    }
+                                }}
+                                className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                title="Remove from playlist"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        </div>
                     ))}
                 </div>
             </div>
@@ -189,7 +219,10 @@ const PlaylistView = () => {
                         </div>
                         <div className="flex-1 overflow-y-auto p-6 space-y-2">
                             {allSongs.map(song => {
-                                const isAdded = (playlist.songIds || []).includes(song.id);
+                                // Check if song is already added (handle both string and number IDs)
+                                const isAdded = (playlist.songIds || []).some(id => 
+                                    id === song.id || String(id) === String(song.id) || id === String(song.id) || String(id) === song.id
+                                );
                                 return (
                                     <div key={song.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 group">
                                         <div className="flex items-center gap-3">

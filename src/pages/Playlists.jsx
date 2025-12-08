@@ -9,12 +9,6 @@ const Playlists = () => {
 
 
 
-    // Utility: Pick N random items from array
-    const getRandomSongs = (allSongs, count) => {
-        const shuffled = [...allSongs].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, count);
-    };
-
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -26,16 +20,10 @@ const Playlists = () => {
 
                 setSongs(allSongs);
 
-                // Map songIds to actual song objects (Hybrid Logic)
+                // Map songIds to actual song objects - use actual songIds from database
                 const playlistsWithSongs = allPlaylists.map(pl => {
-                    let playlistSongs;
-                    // Default playlists (1, 2, 3) get random songs
-                    if (['1', '2', '3'].includes(pl.id)) {
-                        playlistSongs = getRandomSongs(allSongs, 4);
-                    } else {
-                        // Custom playlists get their actual songs
-                        playlistSongs = (pl.songIds || []).map(id => allSongs.find(s => s.id === id)).filter(Boolean);
-                    }
+                    // All playlists get their actual songs from songIds
+                    const playlistSongs = (pl.songIds || []).map(id => allSongs.find(s => s.id === id || s.id === String(id))).filter(Boolean);
 
                     return {
                         ...pl,
